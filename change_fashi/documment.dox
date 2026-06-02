@@ -1,0 +1,329 @@
+# Fashion Stylist AI - Hệ Thống Tư Vấn Thời Trang Thông Minh
+
+## 📋 Tổng Quan Dự Án
+
+Fashion Stylist AI là một hệ thống tư vấn thời trang thông minh tích hợp AI, giúp người dùng nhận được những gợi ý phối đồ phù hợp dựa trên sở thích, mùa, phong cách và ngân sách.
+
+### 🎯 Tính Năng Chính
+- **Chat AI tương tác**: Giao diện chat thân thiện, dễ sử dụng
+- **Tư vấn theo ngữ cảnh**: Phân tích ý định và ngữ cảnh từ tin nhắn
+- **Gợi ý chi tiết**: Đưa ra đề xuất cụ thể về Top, Bottom, phụ kiện
+- **Hỗ trợ Markdown**: Hiển thị định dạng đẹp mắt
+- **Quick suggestions**: Các gợi ý nhanh cho người dùng
+
+## 🏗️ Kiến Trúc Hệ Thống
+
+### 5 Bước Định Hình Hệ Thống
+
+1. **Định hình vai trò (Role)**
+   - AI: Fashion Stylist (Chuyên gia tư vấn thời trang cá nhân)
+   - Người dùng: Khách hàng tìm kiếm trang phục phù hợp
+
+2. **Bối cảnh (Context)**
+   - Giao diện chat AI tích hợp trực tiếp tại trang chủ ReactJS
+   - Khai thác thông tin: Mùa, phong cách, ngân sách, sở thích màu sắc
+
+3. **Task (Nhiệm vụ)**
+   - Người dùng gửi tin nhắn → AI phân tích Intent & Context → Đưa ra gợi ý phối đồ chi tiết
+
+4. **Data (Dữ liệu)**
+   - Đầu vào: Tin nhắn văn bản (VD: "Tôi thích phong cách tối giản cho mùa hè")
+   - System Prompt: Ép AI tuân thủ việc tư vấn thời trang
+
+5. **Output (Kết quả)**
+   - Markdown từ AI hiển thị trực tiếp lên giao diện chat
+
+## 🚀 Cài Đặt & Chạy Dự Án
+
+### Yêu Cầu Hệ Thống
+- Node.js 18+
+- PHP 8.3+
+- Composer
+- MySQL/SQLite
+- OpenAI API Key
+
+### Bước 1: Cài Đặt Backend (Laravel)
+
+```bash
+# Di chuyển vào thư mục backend
+cd backend
+
+# Cài đặt dependencies
+composer install
+
+# Sao chép file .env
+cp .env.example .env
+
+# Cấu hình OpenAI API Key
+echo "OPENAI_API_KEY=your_openai_api_key_here" >> .env
+
+# Tạo database và chạy migrations
+php artisan migrate
+
+# Seed dữ liệu sản phẩm
+php artisan db:seed --class=ProductSeeder
+
+# Generate application key
+php artisan key:generate
+
+# Chạy server
+php artisan serve
+```
+
+Backend sẽ chạy tại: `http://127.0.0.1:8000`
+
+### Bước 2: Cài Đặt Frontend (React)
+
+```bash
+# Di chuyển vào thư mục change_fashi
+cd change_fashi
+
+# Cài đặt dependencies
+npm install
+
+# Chạy development server
+npm start
+```
+
+Frontend sẽ chạy tại: `http://localhost:3000`
+
+## 📁 Cấu Trúc Thư Mục
+
+### Frontend (change_fashi/src)
+```
+src/
+├── api/
+│   └── axios.js                 # Cấu hình Axios API
+├── components/
+│   ├── app/
+│   │   ├── App.jsx             # Component chính
+│   │   └── App.css
+│   ├── fashionStylist/
+│   │   ├── ChatStylist.jsx     # Component chat AI
+│   │   └── ChatStylist.css
+│   ├── services/
+│   │   ├── fashionStylistService.js  # Service gọi API
+│   │   └── aiService.js
+│   ├── ChatBox.jsx
+│   ├── Message.jsx
+│   ├── header/
+│   ├── footer/
+│   └── partner/
+└── pages/
+    └── shop/
+        └── ShopPage.jsx
+```
+
+### Backend (backend)
+```
+backend/
+├── app/
+│   ├── Http/
+│   │   └── Controllers/
+│   │       └── AISearchController.php  # Controller xử lý AI
+│   └── Models/
+│       └── Product.php
+├── config/
+│   └── services.php            # Cấu hình OpenAI
+├── database/
+│   ├── migrations/
+│   │   └── create_products_table.php
+│   └── seeders/
+│       └── ProductSeeder.php
+└── routes/
+    └── web.php                 # Routes API
+```
+
+## 🔧 API Endpoints
+
+### 1. Fashion Stylist Recommendation
+```
+POST /api/stylist/recommend
+```
+
+**Request Body:**
+```json
+{
+  "message": "Tôi cần gợi ý trang phục đi làm mùa thu"
+}
+```
+
+**Response:**
+```json
+{
+  "markdown": "### Gợi ý trang phục đi làm mùa thu\n\n**Top:** Áo sơ mi công sở trắng kết hợp áo cardigan len cream\n\n**Bottom:** Quần tây ống đứng đen\n\n**Phụ kiện:** Giày cao gót màu nude, túi xách da nhỏ\n\n**Lý do:** Phong cách công sở thanh lịch, phù hợp thời tiết se lạnh mùa thu..."
+}
+```
+
+### 2. AI Search (Product Filter)
+```
+POST /api/search
+```
+
+**Request Body:**
+```json
+{
+  "prompt": "Áo khoác cho nam phong cách streetwear"
+}
+```
+
+**Response:**
+```json
+{
+  "filters": {
+    "category": "jacket",
+    "style": "streetwear",
+    "gender": "male"
+  },
+  "products": [...]
+}
+```
+
+## 🎨 System Prompt (AI Configuration)
+
+Hệ thống sử dụng system prompt để định hướng AI:
+
+```
+Bạn là một Fashion Stylist (chuyên gia tư vấn thời trang) cá nhân.
+Nhiệm vụ:
+- Tóm tắt Intent & Context từ tin nhắn người dùng (mùa, phong cách, ngân sách, sở thích màu sắc).
+- Đưa ra gợi ý phối đồ theo cấu trúc rõ ràng bằng Markdown:
+  1) Top
+  2) Bottom
+  3) Phụ kiện
+  4) Lý do (giải thích vì sao hợp với mùa/sở thích/ phong cách)
+- Trả lời đúng chủ đề thời trang.
+- Nếu thiếu thông tin quan trọng, hãy hỏi lại tối đa 2 câu, sau đó vẫn đưa ra gợi ý tạm.
+- Ngôn ngữ: tiếng Việt.
+- Không bịa sản phẩm cụ thể nếu không có dữ liệu; mô tả chất liệu/kiểu dáng/màu sắc.
+```
+
+## 💡 Các Tính Năng Nổi Bật
+
+### 1. Giao Diện Chat Hiện Đại
+- Thiết kế gradient tím-xanh sang trọng
+- Tin nhắn với bubble design
+- Animation typing indicator
+- Responsive trên mọi thiết bị
+
+### 2. Quick Suggestions
+4 gợi ý nhanh giúp người dùng bắt đầu nhanh chóng:
+- "Phong cách tối giản cho mùa hè"
+- "Đi làm công sở mùa thu"
+- "Dự tiệc sang trọng"
+- "Đi chơi cuối tuần"
+
+### 3. Markdown Rendering
+Sử dụng `react-markdown` để hiển thị định dạng đẹp:
+- Headers (H1, H2, H3)
+- Danh sách (UL, OL)
+- In đậm, in nghiêng
+- Xuống dòng, đoạn văn
+
+### 4. Auto-scroll
+Tự động cuộn xuống tin nhắn mới nhất
+
+## 🗄️ Database Schema
+
+### Products Table
+```sql
+- id (primary key)
+- name
+- category (sweater, jacket, dress, shirt, etc.)
+- style (minimalist, casual, streetwear, office, party, etc.)
+- season (spring, summer, autumn, winter, all)
+- color
+- gender (male, female, unisex)
+- price
+- image
+- created_at, updated_at
+```
+
+## 🔐 Bảo Mật & Cấu Hình
+
+### CORS Configuration
+Đảm bảo backend cho phép requests từ frontend:
+```php
+// Trong config/cors.php hoặc .env
+CORS_ALLOWED_ORIGINS=http://localhost:3000
+```
+
+### API Key Management
+- OpenAI API Key được lưu trong `.env`
+- Không commit file `.env` lên Git
+
+## 🧪 Testing
+
+### Test API Endpoint
+```bash
+curl -X POST http://127.0.0.1:8000/api/stylist/recommend \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Gợi ý trang phục đi biển mùa hè"}'
+```
+
+### Test Frontend
+```bash
+cd change_fashi
+npm test
+```
+
+## 📝 Dữ Liệu Mẫu
+
+Hệ thống đã được seed với 20+ sản phẩm thời trang đa dạng:
+- **Mùa Xuân**: Áo blazer pastel, váy hoa nhí, áo sơ mi linen
+- **Mùa Hè**: Áo thun cotton, quần short, váy maxi
+- **Mùa Thu**: Áo len, áo khoác da, quần jeans
+- **Mùa Đông**: Áo khoác lông vũ, áo len, khăn quàng
+- **Công sở**: Áo sơ mi, quần tây, váy bút chì
+- **Dự tiệc**: Váy dạ hội, áo vest
+
+## 🐛 Troubleshooting
+
+### Lỗi thường gặp:
+
+1. **"Cannot connect to API"**
+   - Kiểm tra backend đã chạy chưa
+   - Kiểm tra baseURL trong `axios.js`
+
+2. **"OpenAI API Error"**
+   - Kiểm tra API key trong `.env`
+   - Kiểm tra kết nối internet
+
+3. **"Database not found"**
+   - Chạy migrations: `php artisan migrate`
+   - Seed data: `php artisan db:seed`
+
+## 📚 Công Nghệ Sử Dụng
+
+### Frontend
+- React 19
+- Axios
+- React Markdown
+- CSS3 (với animations)
+
+### Backend
+- Laravel 13
+- OpenAI PHP Client
+- SQLite/MySQL
+
+## 🤝 Đóng Góp
+
+Để đóng góp cho dự án:
+1. Fork repository
+2. Tạo branch tính năng
+3. Commit thay đổi
+4. Push lên branch
+5. Tạo Pull Request
+
+## 📄 License
+
+MIT License - Xem file LICENSE để biết thêm chi tiết.
+
+## 📧 Liên Hệ
+
+- Email: support@fashionstylist.ai
+- Website: https://fashionstylist.ai
+
+---
+
+**Phát triển với ❤️ bởi Fashion Stylist AI Team**
